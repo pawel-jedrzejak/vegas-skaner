@@ -68,7 +68,7 @@ Pod ramką na żywo widać, co skaner już przeczytał, np. `Model 414 · Mat. 8
 | Sztruks 419 | Zawieszka „Mat. sztruks ol” = oliwkowy (`SO`), „sztruks cz” = czarny (`SC`, napis niepotwierdzony). Samo „sztruks” bez koloru = czytaj dalej. |
 | Modele damskie | **3333 jest w sklepie** (od 0.8.0): skanuje się jak męskie, np. `3333-02-74-30`; numer modelu może stać linię niżej niż „Model”. Inne numery od 3, 3 albo 4 cyfry (`317`). Nie ma ich w sklepie: pierwsza para danego modelu i materiału w sesji pyta „poza sklepem”, kolejne wchodzą od razu (pik + „poza sklepem · N szt.”). |
 | Pewność OCR | Słowa z materiałem i modelem muszą mieć pewność ≥ 75 %. |
-| Lista SKU | Kod jest zaliczany tylko, jeśli istnieje w sklepie (1513 wariantów, z damskimi 3333 i sztruksem 419 — lista z 8.12.2026). |
+| Lista SKU | Kod jest zaliczany tylko, jeśli istnieje w sklepie (1547 wariantów, z damskimi 3333 i sztruksem 419 — lista z 8.12.2026). |
 
 ## Zły odczyt
 
