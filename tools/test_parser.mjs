@@ -63,7 +63,7 @@ const cases = [
   ['VEGAS®\nMat. sztruks ol\nModel 419\nObw.pasa\n84 / 33"\nDł.nogaw.\n32"', 'ok', '419-SO-84-32'],
   ['VEGAS®\nMat. sztruks cz\nModel 419\nObw.pasa\n92 / 36"\nDł.nogaw.\n32"', 'ok', '419-SC-92-32'],
   ['VEGAS®\nMat. sztruks\nModel 419\nObw.pasa\n84 / 33"\nDł.nogaw.\n32"', 'partial', null],          // bez koloru: czytaj dalej
-  ['VEGAS®\nMat. sztruks ol\nModel 419\nObw.pasa\n88 / 35"\nDł.nogaw.\n32"', 'unknown', '419-SO-88-32'], // rozmiaru nie ma w sklepie
+  ['VEGAS®\nMat. sztruks ol\nModel 419\nObw.pasa\n112 / 44"\nDł.nogaw.\n32"', 'unknown', '419-SO-112-32'], // rozmiaru nie ma w sklepie
 ];
 let fail = 0;
 for (const [text, status, sku] of cases) {
