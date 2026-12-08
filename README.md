@@ -65,9 +65,10 @@ Pod ramką na żywo widać, co skaner już przeczytał, np. `Model 414 · Mat. 8
 | Walidacja materiału | Materiał musi być kodem danego modelu z listy SKU (419: 92, 05, 02, 94, BK, B2, PO), zapisanym jak na zawieszce: `B2`/`b2` (sprana czerń), `B`/`BLACK` (czerń = BK), `2` = 02, `P` = PO. Pomyłki OCR poprawiane tylko jednoznacznie (`BZ` → B2). Śmieci (`B0`, `B2A`) = czytaj dalej, bez pytania. Czyste cyfry spoza listy (`14`) albo nieznane litery = pytanie „poza sklepem”. Zgubione „2” z „B2” daje `B` = BK: łapie to pytanie o nowy materiał w sesji. |
 | Kontrola pasa | Centymetry muszą zgadzać się z calami z zawieszki (`84 / 33"`): 84 cm ≈ 33". Błędna cyfra w pasie jest odrzucana (tolerancja 0,85": 78/31 tak, 76/31 nie). Zakres 56–130 cm; modele ze sklepu tylko parzyste, spoza sklepu (np. damskie) także nieparzyste (27" = 69 cm). Rozmiar spoza sklepu (np. `101-03-78-32`, sklep ma 80–116) trafia do „poza sklepem”. |
 | Nogawka | Na zawieszkach: 28, 30, 32, 34, 36. W sklepie tylko 30/32/34, więc np. `419-B2-94-36` trafia do „poza sklepem”. |
-| Modele damskie | Numer od 3, 3 albo 4 cyfry (`317`, `3333`). Nie ma ich w sklepie: pierwsza para danego modelu i materiału w sesji pyta „poza sklepem”, kolejne wchodzą od razu (pik + „poza sklepem · N szt.”). |
+| Sztruks 419 | Zawieszka „Mat. sztruks ol” = oliwkowy (`SO`), „sztruks cz” = czarny (`SC`, napis niepotwierdzony). Samo „sztruks” bez koloru = czytaj dalej. |
+| Modele damskie | **3333 jest w sklepie** (od 0.8.0): skanuje się jak męskie, np. `3333-02-74-30`; numer modelu może stać linię niżej niż „Model”. Inne numery od 3, 3 albo 4 cyfry (`317`). Nie ma ich w sklepie: pierwsza para danego modelu i materiału w sesji pyta „poza sklepem”, kolejne wchodzą od razu (pik + „poza sklepem · N szt.”). |
 | Pewność OCR | Słowa z materiałem i modelem muszą mieć pewność ≥ 75 %. |
-| Lista SKU | Kod jest zaliczany tylko, jeśli istnieje w sklepie (1482 warianty). |
+| Lista SKU | Kod jest zaliczany tylko, jeśli istnieje w sklepie (1513 wariantów, z damskimi 3333 i sztruksem 419 — lista z 8.12.2026). |
 
 ## Zły odczyt
 

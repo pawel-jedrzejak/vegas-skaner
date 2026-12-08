@@ -55,6 +55,15 @@ const cases = [
   ['VEGAS\nMaterial 2\nModel 419\n82 / 32"\nnogaw\n32"', 'ok', '419-02-82-32'],                         // prawdziwe mat. 2
   ['VEGAS\nMaterial 82\nModel 419\n82 / 32"\nnogaw\n32"', 'unknown', '419-82-82-32'],                  // czyste cyfry spoza listy: zapytaj
   ['VEGAS\nMaterial P\nModel 419\n82 / 32"\nnogaw\n32"', 'ok', '419-PO-82-32'],
+  // 12-08 (zrzuty Pawła): 3333 jest w sklepie; numer modelu linię niżej niż „Model”
+  ['VEGAS®\nMaterial 2\nModel\n3333\nObw.pasa\n74 / 29"\nDł.nogaw.\n30"', 'ok', '3333-02-74-30'],
+  ['VEGAS®\nMaterial 90\nModel 3333\nObw.pasa\n98 / 39"\nDł.nogaw.\n30"', 'ok', '3333-90-98-30'],
+  ['VEGAS®\nMaterial 2\nModel\n3333\nObw.pasa\n74 / 29"\nDł.nogaw.\n32"', 'unknown', '3333-02-74-32'],   // nogawki 32 nie ma w sklepie
+  // 12-08: sztruks „Mat. sztruks ol” -> SO
+  ['VEGAS®\nMat. sztruks ol\nModel 419\nObw.pasa\n84 / 33"\nDł.nogaw.\n32"', 'ok', '419-SO-84-32'],
+  ['VEGAS®\nMat. sztruks cz\nModel 419\nObw.pasa\n92 / 36"\nDł.nogaw.\n32"', 'ok', '419-SC-92-32'],
+  ['VEGAS®\nMat. sztruks\nModel 419\nObw.pasa\n84 / 33"\nDł.nogaw.\n32"', 'partial', null],          // bez koloru: czytaj dalej
+  ['VEGAS®\nMat. sztruks ol\nModel 419\nObw.pasa\n88 / 35"\nDł.nogaw.\n32"', 'unknown', '419-SO-88-32'], // rozmiaru nie ma w sklepie
 ];
 let fail = 0;
 for (const [text, status, sku] of cases) {

@@ -10,10 +10,10 @@
 // Zasada: lepiej nic nie odczytać (partial) niż odczytać źle. Każde pole ma kontrolę:
 // model ∈ {101,417,419}, pas 80–116 parzysty i zgodny z calami (cm/2.54), nogawka ∈ {30,32,34}, SKU na liście sklepu.
 
-export const MODELS = ['101', '417', '419'];           // modele w sklepie
+export const MODELS = ['101', '417', '419', '3333'];   // modele w sklepie (3333 damskie od 1.12.2026)
 // Nogawki na zawieszkach: w sklepie są 30/32/34, ale bywa też 36 (11-09). Zawieszka z 36 trafia do „poza sklepem”.
 export const LENGTHS = ['28', '30', '32', '34', '36'];
-// Modele damskie: zaczynają się od 3, mają 3 albo 4 cyfry (np. 317, 3333). Nie ma ich w sklepie -> „poza sklepem”.
+// Modele damskie: zaczynają się od 3, mają 3 albo 4 cyfry (np. 317, 3333). 3333 jest w sklepie (MODELS), reszta -> „poza sklepem”.
 const WOMEN_RE = /^3[0-9]{2,3}$/;
 
 const DIGIT_FIX = { O: '0', o: '0', D: '0', Q: '0', U: '0', I: '1', l: '1', '|': '1', i: '1', '!': '1', ']': '1', '[': '1', Z: '2', z: '2', S: '5', s: '5', B: '8', G: '6', T: '7', A: '4', q: '9', g: '9' };
@@ -124,7 +124,8 @@ export function parseTag(text, opts = {}) {
     const m = l.match(modelRe);
     if (!m) continue;
     const raw = m[1];
-    if (WOMEN_RE.test(raw)) { f.model = raw; f.modelOther = true; f.women = true; break; } // czysty numer damski, np. 317, 3333
+    if (MODELS.includes(raw)) { f.model = raw; if (WOMEN_RE.test(raw)) f.women = true; break; } // model ze sklepu, także damski 3333
+    if (WOMEN_RE.test(raw)) { f.model = raw; f.modelOther = true; f.women = true; break; } // numer damski spoza sklepu, np. 317
     const cands = [raw]; if (raw.length === 4) cands.push(raw.slice(1), raw.slice(0, 3));
     for (const c of cands) { const d = toDigits(c); if (MODELS.includes(d)) { f.model = d; break; } }
     if (f.model) break;
@@ -137,6 +138,16 @@ export function parseTag(text, opts = {}) {
     }
     if (f.model) break;
   }
+  // 12-08: na zawieszce 3333 numer stoi linię niżej niż „Model” („Model” / „3333”). Bierzemy tylko czysty numer
+  // z następnej linii, bez poprawiania znaków (zasada: lepiej nic niż źle).
+  if (!f.model) {
+    const mi = lines.findIndex(l => /^\W*MODE[LI1i}]?\W*$/i.test(l));
+    const next = mi >= 0 ? (lines[mi + 1] || '').replace(/[^A-Za-z0-9]/g, '') : '';
+    if (/^[0-9]{3,4}$/.test(next)) {
+      if (MODELS.includes(next)) { f.model = next; if (WOMEN_RE.test(next)) f.women = true; }
+      else { f.model = next; f.modelOther = true; if (WOMEN_RE.test(next)) f.women = true; }
+    }
+  }
   if (!f.model) {
     for (const l of lines) { const m = l.match(/(?:^|[^0-9])(101|417|419)(?:[^0-9]|$)/); if (m) { f.model = m[1]; break; } }
   }
@@ -144,8 +155,20 @@ export function parseTag(text, opts = {}) {
   // --- material ---
   // Separator między „Materiał” a wartością: zwykle spacje. Dziwny znak tuż przed jednoznakową wartością („Materiat ©2”)
   // może być zgubioną literą („B2” -> „©2” -> 2 = 02, zły SKU), więc taki odczyt odrzucamy.
-  const matRe = /MATER\S*?([\s=:.,;»«©®°_~\-]+)([A-Z0-9]{1,6})(?:\b|$)/i;
+  // 12-08: sztruks ma „Mat. sztruks ol” (oliwkowy -> SO). Czarny sztruks: SC — napis na zawieszce niepotwierdzony
+  // (hipoteza: „sztruks cz”). Inna litera -> kod spoza listy -> pytanie „poza sklepem”.
   for (const l of lines) {
+    const m = l.match(/SZTRUK\S*\s*([A-Z]{1,3})?/i);
+    if (!m) continue;
+    const suf = (m[1] || '').toUpperCase();
+    if (/^O/.test(suf)) f.materialRaw = 'SO';
+    else if (/^(C|B)/.test(suf)) f.materialRaw = 'SC';
+    else if (suf) f.materialRaw = 'S' + suf.slice(0, 1);
+    else f.materialOdd = true; // samo „sztruks” bez koloru: czytaj dalej
+    break;
+  }
+  const matRe = /MATER\S*?([\s=:.,;»«©®°_~\-]+)([A-Z0-9]{1,6})(?:\b|$)/i;
+  for (const l of (f.materialRaw || f.materialOdd) ? [] : lines) {
     const m = l.match(matRe);
     if (!m) continue;
     const odd = /[^\s=:.,;]/.test(m[1]);
@@ -166,7 +189,7 @@ export function parseTag(text, opts = {}) {
   }
 
   // --- pas: "84 / 33"" --- cm i cale muszą do siebie pasować
-  const cmOk = f.modelOther ? cmAny : cmShop;
+  const cmOk = (f.modelOther || f.women) ? cmAny : cmShop; // damskie (też 3333 ze sklepu): bywa nieparzysty pas
   const runsOf = l => toDigits(l.replace(/[\/|\\\[\]]/g, ' ')).split(/[^0-9]+/).filter(Boolean);
   outer: for (let i = 0; i < lines.length; i++) {
     if (/MODE|MATER/i.test(lines[i])) continue; // nie bierz "Model 419" za pas
